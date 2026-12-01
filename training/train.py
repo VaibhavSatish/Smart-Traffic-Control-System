@@ -14,7 +14,7 @@ from agent.q_learning import QLearningTrafficAgent, get_state
 from evaluation.output_paths import create_run_directory
 
 
-def train(output_dir: Path | None = None):
+def train(output_dir: Path | None = None, num_episodes: int | None = None):
     if output_dir is None:
         output_dir = create_run_directory("q_learning_training")
 
@@ -27,7 +27,8 @@ def train(output_dir: Path | None = None):
         reward_fn=custom_reward,
     )
     agent = QLearningTrafficAgent()
-    num_episodes = 50
+    if (num_episodes is None):
+        num_episodes = int(sys.argv[1]) if len(sys.argv) > 1 else 50
     episode_rewards = []
 
     for episode in range(num_episodes):

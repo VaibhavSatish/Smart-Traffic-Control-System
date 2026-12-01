@@ -1,0 +1,4 @@
+candidate,waiting,queue,throughput,switching,output_dir
+A,0.5,1.0,1.0,1.0,/Users/vaibhav/Desktop/github/CS175Project/results/q_learning_training_20261130_223447
+B,0.5,1.0,1.5,1.0,/Users/vaibhav/Desktop/github/CS175Project/results/q_learning_training_20261130_223517
+C,0.5,1.0,0.5,1.0,/Users/vaibhav/Desktop/github/CS175Project/results/q_learning_training_20261130_223545
