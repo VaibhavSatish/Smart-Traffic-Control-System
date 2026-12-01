@@ -13,7 +13,10 @@ from evaluation.output_paths import create_run_directory
 
 def plot_training_rewards():
     # Training artifacts are still produced by training/train.py in results/.
-    training_data = REPOSITORY_ROOT / "results/training_rewards.csv"
+    training_data = (
+    REPOSITORY_ROOT
+    / "results/q_learning_training_20261130_230705/training_rewards.csv"
+)
     data = pd.read_csv(training_data)
     rewards = data["total_reward"]
     rolling_average = rewards.rolling(window=5).mean()
