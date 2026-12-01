@@ -23,18 +23,26 @@ def get_state(observation):
     return (current_phase, min_green) + discrete_queues
 
 class QLearningTrafficAgent:
-    def __init__(self, learning_rate=0.1, discount_factor=0.95, exploration_rate=1.0, exploration_decay=0.995, min_exploration_rate=0.01):
+    def __init__(
+    self,
+    learning_rate=0.1,
+    discount_factor=0.95,
+    exploration_rate=1.0,
+    exploration_decay=0.995,
+    min_exploration_rate=0.01,
+    seed=None,
+):
         self.lr = learning_rate
         self.gamma = discount_factor
         self.epsilon = exploration_rate
         self.epsilon_decay = exploration_decay
         self.epsilon_min = min_exploration_rate
         self.q_table = defaultdict(lambda: np.zeros(2))
+        self.rng = np.random.default_rng(seed)
 
     def choose_action(self, state):
-        rng = np.random.default_rng()
-        if rng.random() < self.epsilon:
-            return np.random.randint(2)
+        if self.rng.random() < self.epsilon:
+            return int(self.rng.integers(2))
         return int(np.argmax(self.q_table[state]))
 
     def learn(self, state, action, reward, next_state, done):

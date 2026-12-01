@@ -4,6 +4,7 @@ import pickle
 import sys
 import gymnasium as gym
 import sumo_rl
+import numpy as np
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
@@ -14,7 +15,11 @@ from agent.q_learning import QLearningTrafficAgent, get_state
 from evaluation.output_paths import create_run_directory
 
 
-def train(output_dir: Path | None = None, num_episodes: int | None = None):
+def train(
+    output_dir: Path | None = None,
+    num_episodes: int | None = None,
+    training_seed: int = 123,
+):
     if output_dir is None:
         output_dir = create_run_directory("q_learning_training")
 
@@ -26,13 +31,14 @@ def train(output_dir: Path | None = None, num_episodes: int | None = None):
         num_seconds=600,
         reward_fn=custom_reward,
     )
-    agent = QLearningTrafficAgent()
+    np.random.seed(training_seed)
+    agent = QLearningTrafficAgent(seed=training_seed)
     if (num_episodes is None):
         num_episodes = int(sys.argv[1]) if len(sys.argv) > 1 else 50
     episode_rewards = []
 
     for episode in range(num_episodes):
-        observation, info = env.reset()
+        observation, info = env.reset(seed=training_seed + episode)
         state = get_state(observation)
         total_reward = 0
         done = False
