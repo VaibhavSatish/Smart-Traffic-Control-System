@@ -30,7 +30,8 @@ def evaluate(sumo_seed=42, output_dir=None):
 
     # Create the agent and load the trained Q-table
     agent = QLearningTrafficAgent()
-    with open(REPOSITORY_ROOT / "results/q_table.pkl", "rb") as f:
+    with open(REPOSITORY_ROOT/"results/q_learning_training_20261130_220540/q_table.pkl",
+    "rb",) as f:
         agent.q_table.update(pickle.load(f))
 
     # Disable exploration

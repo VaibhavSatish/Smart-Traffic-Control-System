@@ -48,11 +48,16 @@ def custom_reward(traffic_signal):
     switching_component = -switching_penalty
 
     # Reward
+    WAITING_WEIGHT = 0.5
+    QUEUE_WEIGHT = 1.0
+    THROUGHPUT_WEIGHT = 1.0
+    SWITCHING_WEIGHT = 1.0
+
     reward = (
-        waiting_component
-        + queue_component
-        + throughput_component
-        + switching_component
+        WAITING_WEIGHT * waiting_component
+        + QUEUE_WEIGHT * queue_component
+        + THROUGHPUT_WEIGHT * throughput_component
+        + SWITCHING_WEIGHT * switching_component
     )
 
     # print(
