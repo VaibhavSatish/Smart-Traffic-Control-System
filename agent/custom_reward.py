@@ -1,3 +1,7 @@
+WAITING_WEIGHT = 0.5
+QUEUE_WEIGHT = 1.0
+THROUGHPUT_WEIGHT = 0.5
+SWITCHING_WEIGHT = 1.0
 def custom_reward(traffic_signal):
     # Waiting time
     current_waiting_time = sum(
@@ -48,10 +52,6 @@ def custom_reward(traffic_signal):
     switching_component = -switching_penalty
 
     # Reward
-    WAITING_WEIGHT = 0.5
-    QUEUE_WEIGHT = 1.0
-    THROUGHPUT_WEIGHT = 1.0
-    SWITCHING_WEIGHT = 1.0
 
     reward = (
         WAITING_WEIGHT * waiting_component

@@ -16,7 +16,7 @@ from agent.custom_reward import custom_reward
 from evaluation.output_paths import create_run_directory
 
 
-def evaluate(sumo_seed=42, output_dir=None):
+def evaluate(sumo_seed=42, output_dir=None, q_table_path=None, label="q_learning"):
     # Create the environment
     env = gym.make(
         "sumo-rl-v0",
@@ -30,8 +30,15 @@ def evaluate(sumo_seed=42, output_dir=None):
 
     # Create the agent and load the trained Q-table
     agent = QLearningTrafficAgent()
-    with open(REPOSITORY_ROOT/"results/q_learning_training_20261130_220540/q_table.pkl",
-    "rb",) as f:
+    if q_table_path is None:
+        q_table_path = (
+        REPOSITORY_ROOT
+        / "results/q_learning_training_20261130_222041/q_table.pkl"
+    )
+    q_table_path = Path(q_table_path)
+    if not q_table_path.is_absolute():
+        q_table_path = REPOSITORY_ROOT / q_table_path
+    with q_table_path.open("rb") as f:
         agent.q_table.update(pickle.load(f))
 
     # Disable exploration
@@ -77,7 +84,7 @@ def evaluate(sumo_seed=42, output_dir=None):
         output_dir = create_run_directory(f"q_learning_evaluation_seed_{sumo_seed}")
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    result_path = output_dir / f"q_learning_seed_{sumo_seed}.json"
+    result_path = output_dir / f"{label}_seed_{sumo_seed}.json"
     with result_path.open("w") as f:
         json.dump({"seed": sumo_seed, **results}, f, indent=2)
     print(f"Saved evaluation data to {result_path}")
