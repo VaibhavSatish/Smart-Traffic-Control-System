@@ -15,6 +15,7 @@ CANDIDATES = {
     "B": "results/q_learning_training_20261130_223517/q_table.pkl",
     "C": "results/q_learning_training_20261130_223545/q_table.pkl",
     "D": "results/q_learning_training_20261130_224927/q_table.pkl",
+    "E": "results/q_learning_training_20261130_230705/q_table.pkl",
 }
 
 
