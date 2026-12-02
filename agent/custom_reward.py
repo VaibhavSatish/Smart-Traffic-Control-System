@@ -1,6 +1,6 @@
 WAITING_WEIGHT = 0.5
 QUEUE_WEIGHT = 1.0
-THROUGHPUT_WEIGHT = 0.5
+THROUGHPUT_WEIGHT = 1.5
 SWITCHING_WEIGHT = 1.0
 def custom_reward(traffic_signal):
     # Waiting time

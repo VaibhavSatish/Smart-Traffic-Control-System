@@ -28,7 +28,7 @@ class QLearningTrafficAgent:
     learning_rate=0.1,
     discount_factor=0.95,
     exploration_rate=1.0,
-    exploration_decay=0.995,
+    exploration_decay=0.98,
     min_exploration_rate=0.01,
     seed=None,
 ):

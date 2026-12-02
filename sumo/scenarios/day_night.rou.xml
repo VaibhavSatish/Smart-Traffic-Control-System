@@ -1,0 +1,20 @@
+<routes>
+    <vType id="car" accel="2.6" decel="4.5" sigma="0.5" length="5" maxSpeed="13.89"/>
+
+    <route id="west_east" edges="W_in E_out"/>
+    <route id="east_west" edges="E_in W_out"/>
+    <route id="north_south" edges="N_in S_out"/>
+    <route id="south_north" edges="S_in N_out"/>
+
+    <!-- Daytime (0-300s): Heavy traffic -->
+    <flow id="flow_we_day" type="car" route="west_east" begin="0" end="300" period="2.5"/>
+    <flow id="flow_ew_day" type="car" route="east_west" begin="0" end="300" period="2.5"/>
+    <flow id="flow_ns_day" type="car" route="north_south" begin="0" end="300" period="2.5"/>
+    <flow id="flow_sn_day" type="car" route="south_north" begin="0" end="300" period="2.5"/>
+
+    <!-- Nighttime (300-600s): Light traffic -->
+    <flow id="flow_we_night" type="car" route="west_east" begin="300" end="600" period="12"/>
+    <flow id="flow_ew_night" type="car" route="east_west" begin="300" end="600" period="12"/>
+    <flow id="flow_ns_night" type="car" route="north_south" begin="300" end="600" period="12"/>
+    <flow id="flow_sn_night" type="car" route="south_north" begin="300" end="600" period="12"/>
+</routes>

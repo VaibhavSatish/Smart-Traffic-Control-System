@@ -16,12 +16,20 @@ from agent.custom_reward import custom_reward
 from evaluation.output_paths import create_run_directory
 
 
-def evaluate(sumo_seed=42, output_dir=None, q_table_path=None, label="q_learning"):
+def evaluate(
+    sumo_seed=42,
+    output_dir=None,
+    q_table_path=None,
+    label="q_learning",
+    route_file=None,
+):
+    if route_file is None:
+        route_file = REPOSITORY_ROOT / "sumo/routes.rou.xml"
     # Create the environment
     env = gym.make(
         "sumo-rl-v0",
         net_file=str(REPOSITORY_ROOT / "sumo/intersection.net.xml"),
-        route_file=str(REPOSITORY_ROOT / "sumo/routes.rou.xml"),
+        route_file=str(route_file),
         use_gui=False,
         num_seconds=600,
         sumo_seed=sumo_seed,
