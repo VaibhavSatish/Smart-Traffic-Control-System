@@ -1,19 +1,21 @@
 # Smart Traffic Control System
 
-A reinforcement-learning traffic controller for a four-way intersection built with **SUMO-RL**, **Gymnasium**, and a tabular **Q-learning** agent.
+A reinforcement-learning traffic controller for a four-way SUMO intersection. The project compares a tabular **Q-learning** agent against a configurable **fixed-time** baseline using the Gymnasium/SUMO-RL environment.
 
-The agent observes the current signal phase and normalized traffic state, then chooses between the two available green-phase actions. Its custom reward penalizes accumulated waiting time and queued vehicles, rewards throughput, and discourages signal switching. The learned agent is evaluated against a fixed-time baseline across multiple SUMO seeds.
+The agent observes normalized traffic and signal-state information, then chooses between the available green phases. Its custom reward penalizes accumulated waiting time and queued vehicles, rewards throughput, and discourages unnecessary signal switching. Trained agents and fixed-time controllers are evaluated across repeated SUMO seeds.
 
 ## Features
 
 - Four-way SUMO intersection with four incoming vehicle flows
-- Tabular Q-learning agent with epsilon-greedy exploration
-- Queue-based state discretization
+- Tabular Q-learning with epsilon-greedy exploration
+- Queue- and waiting-time-based state discretization
 - Custom weighted reward function
-- Fixed-time 12-step controller baseline
-- Repeated controller and candidate evaluation across seeds 42–46
+- Configurable fixed-time and asymmetric phase splits
+- Time-of-day fixed-time plans with shorter nighttime phases
+- Scenario support for different traffic volumes and flow patterns
+- Fixed-time and candidate-controller evaluation across seeds 42–46
 - Timestamped training and evaluation artifacts
-- Matplotlib result summaries and SUMO-GUI visualization scripts
+- Matplotlib result summaries and optional SUMO-GUI visualization
 
 ## Technologies
 
@@ -28,7 +30,7 @@ The agent observes the current signal phase and normalized traffic state, then c
 | Matplotlib | Charts and graphs |
 | SUMO-GUI / XQuartz | Optional graphical visualization on macOS |
 
-## Project structure
+## Project Structure
 
 ```text
 Smart-Traffic-Control-System/
@@ -37,18 +39,18 @@ Smart-Traffic-Control-System/
 │   ├── custom_reward.py       # Waiting, queue, throughput, and switching reward
 │   └── tune.py                # Trains reward-weight candidates
 ├── controllers/
-│   └── fixed_time.py          # Alternating fixed-time baseline controller
+│   └── fixed_time.py          # Fixed-time controller with asymmetric and time-of-day plans
 ├── evaluation/
 │   ├── evaluate_agent.py      # Evaluates a trained Q-table
-│   ├── evaluate_fixed_time.py # Evaluates the fixed-time baseline
-│   ├── run_comparison.py      # Compares controllers over seeds 42–46
-│   ├── evaluate_candidates.py # Evaluates saved reward-tuning candidates
+│   ├── evaluate_fixed_time.py # Evaluates fixed-time controllers and scenarios
+│   ├── evaluate_candidates.py # Evaluates reward-tuning candidates
+│   ├── run_comparison.py      # Compares controllers across seeds 42–46
 │   ├── generate_results.py    # Generates final candidate summary graphs
 │   ├── plot_comparison.py     # Plots controller comparison metrics
 │   ├── plot_training.py       # Plots a training reward curve
 │   ├── visual_q_learning.py   # Runs a trained agent in SUMO-GUI
 │   └── visual_fixed_time.py   # Runs the fixed-time controller in SUMO-GUI
-├── inspection_files/          # Environment, agent, reward, and throughput checks
+├── inspection_files/          # Environment, agent, reward, and throughput diagnostics
 ├── sumo/
 │   ├── nodes.nod.xml
 │   ├── edges.edg.xml
@@ -57,9 +59,9 @@ Smart-Traffic-Control-System/
 │   ├── simulation.sumocfg
 │   └── gui_settings.xml
 ├── training/
-│   └── train.py               # 600-second, epsilon-greedy training episodes
+│   └── train.py               # 600-second epsilon-greedy training episodes
 ├── results/                   # Timestamped runs and generated graphs
-├── INSTRUCTIONS.md            # SUMO, SUMO-RL, and macOS setup guide
+├── INSTRUCTIONS.md            # Detailed SUMO, SUMO-RL, and macOS setup guide
 ├── requirements.txt
 └── README.md
 ```
@@ -68,8 +70,8 @@ Smart-Traffic-Control-System/
 
 - Python 3
 - A working SUMO installation
-- `SUMO_HOME` and `PYTHONPATH` configured to the local SUMO tools directory
-- Python dependencies listed in `requirements.txt`
+- `SUMO_HOME` and `PYTHONPATH` configured for the local SUMO tools directory
+- Python dependencies from `requirements.txt`
 
 For macOS installation and environment setup, including SUMO-GUI and XQuartz, see [INSTRUCTIONS.md](INSTRUCTIONS.md).
 
@@ -92,7 +94,7 @@ python -c "import gymnasium, sumo_rl; print('Environment ready')"
 
 Run commands from the repository root.
 
-## Train the agent
+## Train the Agent
 
 ```bash
 python training/train.py
@@ -104,23 +106,23 @@ The default is 50 episodes. Pass a custom episode count as an argument:
 python training/train.py 100
 ```
 
-Each episode lasts 600 simulation seconds using `sumo/intersection.net.xml` and `sumo/routes.rou.xml`. Training uses seed `123` and deterministic episode resets (`123 + episode`).
+Each episode lasts 600 simulation seconds using `sumo/intersection.net.xml` and `sumo/routes.rou.xml`. Training uses seed `123` and deterministic episode resets (`123 + episode`). Timestamped output directories contain the Q-table and reward CSV.
 
-Training creates a timestamped directory such as:
+Training creates results similar to:
 
 ```text
-results/q_learning_training_20261130_223447/
+results/q_learning_training_YYYYMMDD_HHMMSS/
 ├── q_table.pkl
 └── training_rewards.csv
 ```
 
-## Custom reward
+## Custom Reward
 
-`agent/custom_reward.py` combines four components:
+`agent/custom_reward.py` combines:
 
 - Waiting-time increase: default weight `0.5`
 - Total queue length: default weight `1.0`
-- New vehicles reaching outgoing lanes: default weight `0.5`
+- New throughput: default weight `0.5`
 - Green-phase switching: default penalty weight `1.0`
 
 The reward is:
@@ -129,36 +131,64 @@ The reward is:
 0.5 * (-waiting_time_delta)
 + 1.0 * (-queue_length)
 + 0.5 * (new_throughput)
-+ 1.0 * (-phase_switch)
+- 1.0 * (phase_switch)
 ```
 
-## Tune reward weights
+## Tune Reward Weights
 
 ```bash
 python agent/tune.py
 ```
 
-This script trains three reward-weight candidates for 10 episodes each and writes `results/quick_tuning/candidates.csv` plus the normal timestamped training directories.
+The script trains three reward-weight candidates for 10 episodes each and writes `results/quick_tuning/candidates.csv` plus normal timestamped training directories.
 
-Candidate Q-tables can then be evaluated with:
+Evaluate the saved candidates across seeds 42–46:
 
 ```bash
 python evaluation/evaluate_candidates.py
 ```
 
-This evaluates candidates A–E across seeds 42–46 and writes `candidate_comparison.csv` in a timestamped `candidate_evaluations_*` directory.
-
-To summarize the most recent candidate-comparison CSV and generate final graphs:
+To summarize the latest candidate comparison and generate final graphs:
 
 ```bash
 python evaluation/generate_results.py
 ```
 
-Results are written to `results/final_graphs/`.
+Graphs are written to `results/final_graphs/`.
 
-## Evaluate and compare controllers
+## Fixed-Time Controller
 
-Evaluate the configured Q-learning table:
+`controllers/fixed_time.py` supports:
+
+- Symmetric phase durations
+- Optional asymmetric phase durations
+- Separate nighttime phase durations
+- Automatic time-of-day plan switching
+- Stateless fallback behavior for scenario and evaluation scripts
+
+Example controller configuration:
+
+```python
+from controllers.fixed_time import FixedTimeController
+
+controller = FixedTimeController(
+    phase0_steps=6,
+    phase1_steps=6,
+    night_start_step=300,
+    night_phase0_steps=3,
+    night_phase1_steps=3,
+)
+```
+
+Evaluate the fixed-time baseline:
+
+```bash
+python evaluation/evaluate_fixed_time.py
+```
+
+## Evaluate and Compare Controllers
+
+Evaluate the configured trained Q-table:
 
 ```bash
 python evaluation/evaluate_agent.py
@@ -170,17 +200,13 @@ Evaluate the fixed-time baseline:
 python evaluation/evaluate_fixed_time.py
 ```
 
-By default, `evaluate_agent.py` loads `results/q_learning_training_20261130_222041/q_table.pkl`. To evaluate another trained table, pass `q_table_path` to the `evaluate()` function or update that default in the script.
-
-Compare both controllers over seeds 42–46:
+Compare both controllers across seeds 42–46:
 
 ```bash
 python evaluation/run_comparison.py
 ```
 
-The command creates a timestamped `controller_comparison_*` directory containing a combined CSV and one JSON metric file per controller and seed.
-
-## Plot results
+The comparison creates a timestamped directory containing a combined CSV and one JSON metric file per controller and seed.
 
 Plot the latest controller comparison:
 
@@ -188,15 +214,13 @@ Plot the latest controller comparison:
 python evaluation/plot_comparison.py
 ```
 
-The script finds the newest `controller_comparison_*/comparison_results.csv` and writes charts to a timestamped `comparison_plots_*` directory.
-
 Plot a training reward CSV:
 
 ```bash
 python evaluation/plot_training.py
 ```
 
-Set `TRAINING_REWARD_CSV` in `evaluation/plot_training.py` to the desired timestamped training CSV. The script writes charts to a timestamped `training_plots_*` directory.
+Set `TRAINING_REWARD_CSV` in `evaluation/plot_training.py` to a desired timestamped training CSV.
 
 ## Run with SUMO-GUI
 
@@ -214,15 +238,15 @@ python evaluation/visual_fixed_time.py
 
 A graphical setup such as XQuartz may be required on macOS. The visualization scripts use seed 42 and run for 600 seconds.
 
-## Inspect the environment
+## Inspect the Environment
 
-Print the SUMO-RL observation, reward, phase, lane densities, and lane queues over 20 steps:
+Print the SUMO-RL observation, reward, phase, lane density, and queue information:
 
 ```bash
 python inspection_files/inspect_env.py
 ```
 
-Additional scripts are available for testing agents, rewards, and throughput:
+Additional diagnostic scripts are available for testing agents, rewards, and throughput:
 
 ```bash
 python inspection_files/test_agent.py
@@ -230,7 +254,7 @@ python inspection_files/test_reward.py
 python inspection_files/test_throughput.py
 ```
 
-## Run the SUMO network directly
+## Run the SUMO Network Directly
 
 Headless:
 
