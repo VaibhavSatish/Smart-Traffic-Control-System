@@ -100,7 +100,7 @@ Run commands from the repository root.
 python training/train.py
 ```
 
-The default is 50 episodes. Pass a custom episode count as an argument:
+The default is 350 episodes. Pass a custom episode count as an argument:
 
 ```bash
 python training/train.py 100
